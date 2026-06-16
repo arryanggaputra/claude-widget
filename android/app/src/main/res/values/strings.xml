@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">ClaudeWidget</string>
+    <string name="widget_label">Claude Usage</string>
+</resources>
