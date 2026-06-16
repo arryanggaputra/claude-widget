@@ -32,7 +32,14 @@ class AuthRepository(private val context: Context) {
         prefs.edit().remove(KEY_API_KEY).apply()
     }
 
+    fun hasSeenOnboarding(): Boolean = prefs.getBoolean(KEY_ONBOARDING_SEEN, false)
+
+    fun markOnboardingSeen() {
+        prefs.edit().putBoolean(KEY_ONBOARDING_SEEN, true).apply()
+    }
+
     companion object {
         private const val KEY_API_KEY = "api_key"
+        private const val KEY_ONBOARDING_SEEN = "onboarding_seen"
     }
 }

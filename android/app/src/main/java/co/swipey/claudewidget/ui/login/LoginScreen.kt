@@ -9,9 +9,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import co.swipey.claudewidget.R
 import co.swipey.claudewidget.data.AnthropicClient
 import co.swipey.claudewidget.data.AuthRepository
 
@@ -19,7 +21,8 @@ import co.swipey.claudewidget.data.AuthRepository
 fun LoginScreen(
     authRepository: AuthRepository,
     anthropicClient: AnthropicClient,
-    onLoginSuccess: () -> Unit
+    onLoginSuccess: () -> Unit,
+    onNeedApiKey: (() -> Unit)? = null
 ) {
     val vm: LoginViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
@@ -99,6 +102,17 @@ fun LoginScreen(
                 )
             } else {
                 Text("Connect")
+            }
+        }
+
+        if (onNeedApiKey != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = onNeedApiKey) {
+                Text(
+                    text = stringResource(R.string.login_need_key),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                )
             }
         }
     }

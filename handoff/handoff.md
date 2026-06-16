@@ -2,13 +2,13 @@
 
 **Date:** 2026-06-16  
 **Project:** `/home/arry/Project/ClaudeWidget`  
-**Plan:** `/home/arry/.claude/plans/jazzy-nibbling-locket.md`
+**Plans:** `/home/arry/.claude/plans/jazzy-nibbling-locket.md`, `/home/arry/.claude/plans/stateful-napping-kahn.md`
 
 ---
 
 ## What Was Built This Session
 
-Full Native Kotlin Android app scaffold from scratch. The `android/` directory was empty at session start; it is now a complete, buildable Android project.
+Full Native Kotlin Android app scaffold from scratch. The `android/` directory was empty at session start; it is now a complete, buildable Android project with onboarding.
 
 **App purpose:** Personal Anthropic API usage tracker — enter API key once, see token counts (input/output) and estimated cost in USD across Today / 7 Days / 30 Days. Home screen widget shows today's summary.
 
@@ -42,12 +42,13 @@ android/
         └── java/co/swipey/claudewidget/
             ├── MainActivity.kt
             ├── data/
-            │   ├── AuthRepository.kt       ← EncryptedSharedPreferences (AES256/Keystore)
+            │   ├── AuthRepository.kt       ← EncryptedSharedPreferences; hasSeenOnboarding/markOnboardingSeen added
             │   ├── AnthropicClient.kt      ← OkHttp, /v1/models + /v1/organizations/usage_report/messages
             │   ├── UsageRepository.kt      ← date-range calculation per UsagePeriod
             │   └── models/UsageModels.kt   ← sealed UsageResult, UsageSummary, UsagePeriod enum
             ├── ui/
             │   ├── theme/Theme.kt          ← dark Material3 colour scheme
+            │   ├── onboarding/OnboardingScreen.kt  ← first-launch screen, opens console.anthropic.com/settings/keys
             │   ├── login/{LoginScreen,LoginViewModel}.kt
             │   └── dashboard/{DashboardScreen,DashboardViewModel}.kt
             └── widget/
@@ -68,6 +69,22 @@ android/
 | JSON | Moshi + `KotlinJsonAdapterFactory` | No kapt/ksp needed |
 | No DI framework | Manual `remember {}` in NavHost | Avoids Hilt setup complexity for simple 2-screen app |
 | Widget refresh | WorkManager `PeriodicWorkRequest` (30 min) | `updatePeriodMillis` capped at 30 min by OS anyway |
+
+---
+
+## Onboarding Flow (added session 2)
+
+First-launch routing logic in `MainActivity.kt`:
+
+| `hasKey()` | `hasSeenOnboarding()` | Destination |
+|---|---|---|
+| true | any | dashboard |
+| false | false | **onboarding** |
+| false | true | login |
+
+- `OnboardingScreen` has two CTAs: "Get API Key" (opens browser → navigates to login) and "I already have a key" (navigates to login). Onboarding is popped from back stack on both paths.
+- `LoginScreen` gains optional "Need an API key?" link → navigates back to onboarding (login stays on stack).
+- `hasSeenOnboarding` flag stored in same EncryptedSharedPreferences as API key. Set via `SideEffect` on onboarding route entry.
 
 ---
 

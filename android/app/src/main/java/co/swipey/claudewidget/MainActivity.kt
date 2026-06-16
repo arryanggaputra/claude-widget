@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +15,7 @@ import co.swipey.claudewidget.data.AuthRepository
 import co.swipey.claudewidget.data.UsageRepository
 import co.swipey.claudewidget.ui.dashboard.DashboardScreen
 import co.swipey.claudewidget.ui.login.LoginScreen
+import co.swipey.claudewidget.ui.onboarding.OnboardingScreen
 import co.swipey.claudewidget.ui.theme.ClaudeWidgetTheme
 import co.swipey.claudewidget.widget.UsageWidget
 
@@ -36,9 +38,30 @@ private fun ClaudeWidgetNav(context: android.content.Context) {
     val authRepository = remember { AuthRepository(context) }
     val anthropicClient = remember { AnthropicClient(authRepository) }
     val usageRepository = remember { UsageRepository(anthropicClient) }
-    val startDest = if (authRepository.hasKey()) "dashboard" else "login"
+    val startDest = remember {
+        when {
+            authRepository.hasKey() -> "dashboard"
+            authRepository.hasSeenOnboarding() -> "login"
+            else -> "onboarding"
+        }
+    }
 
     NavHost(navController = navController, startDestination = startDest) {
+        composable("onboarding") {
+            SideEffect { authRepository.markOnboardingSeen() }
+            OnboardingScreen(
+                onGetApiKey = {
+                    navController.navigate("login") {
+                        popUpTo("onboarding") { inclusive = true }
+                    }
+                },
+                onAlreadyHaveKey = {
+                    navController.navigate("login") {
+                        popUpTo("onboarding") { inclusive = true }
+                    }
+                }
+            )
+        }
         composable("login") {
             LoginScreen(
                 authRepository = authRepository,
@@ -47,6 +70,9 @@ private fun ClaudeWidgetNav(context: android.content.Context) {
                     navController.navigate("dashboard") {
                         popUpTo("login") { inclusive = true }
                     }
+                },
+                onNeedApiKey = {
+                    navController.navigate("onboarding")
                 }
             )
         }

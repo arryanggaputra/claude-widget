@@ -1,4 +1,14 @@
 <resources>
     <string name="app_name">ClaudeWidget</string>
     <string name="widget_label">Claude Usage</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Welcome to ClaudeWidget</string>
+    <string name="onboarding_subtitle">Monitor your Anthropic API token usage and costs, right from your home screen.</string>
+    <string name="onboarding_get_key">Get API Key</string>
+    <string name="onboarding_have_key">I already have a key</string>
+    <string name="onboarding_console_url">https://console.anthropic.com/settings/keys</string>
+
+    <!-- Login -->
+    <string name="login_need_key">Need an API key?</string>
 </resources>
